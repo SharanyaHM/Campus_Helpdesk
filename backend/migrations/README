@@ -1,0 +1,1 @@
+Flask-Migrate stores migration revisions here. Initialize once with `flask db init` if the repository has no migration environment, then run `flask db migrate -m "initial schema"` and `flask db upgrade`. Commit generated migration scripts. Never use `db.create_all()` in production.

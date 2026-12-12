@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campus-helpdesk
+  namespace: campus-helpdesk
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: campus-helpdesk }
+  template:
+    metadata:
+      labels: { app: campus-helpdesk }
+    spec:
+      containers:
+        - name: web
+          image: campus-helpdesk:latest
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 5000 }]
+          env:
+            - name: SECRET_KEY
+              valueFrom: { secretKeyRef: { name: campus-helpdesk-secret, key: SECRET_KEY } }
+            - name: MYSQL_USER
+              valueFrom: { secretKeyRef: { name: campus-helpdesk-secret, key: MYSQL_USER } }
+            - name: MYSQL_PASSWORD
+              valueFrom: { secretKeyRef: { name: campus-helpdesk-secret, key: MYSQL_PASSWORD } }
+            - name: MYSQL_DATABASE
+              valueFrom: { configMapKeyRef: { name: campus-helpdesk-config, key: MYSQL_DATABASE } }
+            - name: MYSQL_HOST
+              valueFrom: { configMapKeyRef: { name: campus-helpdesk-config, key: MYSQL_HOST } }
+            - name: DATABASE_URL
+              value: mysql+pymysql://$(MYSQL_USER):$(MYSQL_PASSWORD)@mysql:3306/$(MYSQL_DATABASE)
+            - name: UPLOAD_FOLDER
+              valueFrom: { configMapKeyRef: { name: campus-helpdesk-config, key: UPLOAD_FOLDER } }
+          readinessProbe:
+            httpGet: { path: /, port: 5000 }
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /, port: 5000 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          volumeMounts: [{ name: uploads, mountPath: /app/instance/uploads }]
+      volumes:
+        - name: uploads
+          emptyDir: {} # Replace with shared persistent storage for multi-replica production uploads.
