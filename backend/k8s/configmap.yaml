@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: campus-helpdesk-config
+  namespace: campus-helpdesk
+data:
+  FLASK_ENV: production
+  MYSQL_DATABASE: campus_helpdesk
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  UPLOAD_FOLDER: /app/instance/uploads
